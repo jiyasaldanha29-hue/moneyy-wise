@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="MoneyWise: a pocket money and savings tracker for students. Log money in and out, see where it goes and save for a goal.">
+<meta name="theme-color" content="#5b4bdb">
+<title>MoneyWise - Pocket Money &amp; Savings Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b4bdb'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial,sans-serif' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">&#8377;</span>
+      <div>
+        <h1>MoneyWise</h1>
+        <p>See where your pocket money goes and save for what matters.</p>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button type="button" id="themeBtn" class="btn btn-glass icon-btn" aria-label="Switch to dark theme">&#127769;</button>
+      <button type="button" id="jumpAdd" class="btn btn-light">+ Add entry</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <noscript><p class="card">MoneyWise needs JavaScript to run. Please enable it in your browser.</p></noscript>
+
+  <!-- Key totals -->
+  <section class="stats" aria-label="Summary">
+    <div class="stat s-in"><div class="stat-label">Money received</div><div class="stat-value" id="sIn">&#8377;0</div><div class="stat-sub">All time</div></div>
+    <div class="stat s-out"><div class="stat-label">Money spent</div><div class="stat-value" id="sOut">&#8377;0</div><div class="stat-sub">All time</div></div>
+    <div class="stat s-bal"><div class="stat-label">Current balance</div><div class="stat-value" id="sBal">&#8377;0</div><div class="stat-sub">Received minus spent</div></div>
+    <div class="stat s-week"><div class="stat-label">Spent this week</div><div class="stat-value" id="sWeek">&#8377;0</div><div class="stat-sub">Last 7 days incl. today</div></div>
+  </section>
+
+  <div class="cols">
+    <div class="col">
+      <!-- Goal -->
+      <section class="card o-goal" aria-labelledby="goalH">
+        <h2 id="goalH">Savings goal</h2>
+        <div id="goalView"></div>
+        <details id="goalDetails">
+          <summary>Set or change goal</summary>
+          <form id="goalForm" novalidate>
+            <div class="field">
+              <label for="gName">What are you saving for? <span class="opt">(optional)</span></label>
+              <input type="text" id="gName" maxlength="40" placeholder="e.g. Headphones" autocomplete="off" aria-describedby="err-gName">
+              <div class="err" id="err-gName"></div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="gAmount">Target amount (&#8377;)</label>
+                <input type="text" id="gAmount" inputmode="decimal" placeholder="2000" autocomplete="off" aria-describedby="err-gAmount">
+                <div class="err" id="err-gAmount"></div>
+              </div>
+              <div class="field">
+                <label for="gDate">Target date</label>
+                <input type="date" id="gDate" aria-describedby="err-gDate">
+                <div class="err" id="err-gDate"></div>
+              </div>
+            </div>
+            <div class="btns">
+              <button type="submit" class="btn btn-primary">Save goal</button>
+              <button type="button" class="btn btn-soft" id="gRemove">Remove goal</button>
+            </div>
+          </form>
+        </details>
+        <p class="note">Progress is your current balance compared with the target.</p>
+      </section>
+
+      <!-- Smart alerts -->
+      <section class="card o-alerts" aria-labelledby="alertH">
+        <h2 id="alertH">Smart alerts</h2>
+        <ul class="alerts" id="alerts" aria-live="polite"></ul>
+      </section>
+
+      <!-- Spending by category -->
+      <section class="card o-cat" aria-labelledby="chartH">
+        <h2 id="chartH">Spending by category</h2>
+        <div id="chart"></div>
+      </section>
+
+      <!-- Last 7 days -->
+      <section class="card o-week" aria-labelledby="weekH">
+        <h2 id="weekH">Last 7 days</h2>
+        <div id="weekChart"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- Add / edit entry -->
+      <section class="card o-form" id="addCard" aria-labelledby="formH">
+        <h2 id="formH">Add an entry</h2>
+        <form id="entryForm" novalidate>
+          <div class="lbl" id="typeLabel">Money in or out</div>
+          <div class="seg" role="radiogroup" aria-labelledby="typeLabel">
+            <label><input type="radio" name="type" value="in"><span class="seg-in">Money in</span></label>
+            <label><input type="radio" name="type" value="out" checked><span class="seg-out">Money out</span></label>
+          </div>
+          <div class="err" id="err-type"></div>
+
+          <div class="row">
+            <div class="field">
+              <label for="date">Date</label>
+              <input type="date" id="date" aria-describedby="err-date">
+              <div class="err" id="err-date"></div>
+            </div>
+            <div class="field">
+              <label for="amount">Amount (&#8377;)</label>
+              <input type="text" id="amount" inputmode="decimal" placeholder="50" autocomplete="off" aria-describedby="err-amount">
+              <div class="err" id="err-amount"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" aria-describedby="err-category"></select>
+            <div class="err" id="err-category"></div>
+          </div>
+
+          <div class="field">
+            <label for="note">Note <span class="opt">(optional)</span></label>
+            <input type="text" id="note" maxlength="80" placeholder="e.g. Samosa after class" autocomplete="off" aria-describedby="err-note">
+            <div class="err" id="err-note"></div>
+          </div>
+
+          <div class="btns">
+            <button type="submit" class="btn btn-primary" id="saveBtn">Add entry</button>
+            <button type="button" class="btn btn-soft" id="cancelEdit" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Budget + streak -->
+      <section class="card o-budget" aria-labelledby="budH">
+        <h2 id="budH">Monthly budget <span class="tag">Bonus</span></h2>
+        <div id="budView"></div>
+        <form id="budForm" novalidate>
+          <label for="bAmount">Budget for this month (&#8377;)</label>
+          <div class="inline">
+            <input type="text" id="bAmount" inputmode="decimal" placeholder="1000" autocomplete="off" aria-describedby="err-bAmount">
+            <button type="submit" class="btn btn-primary">Set</button>
+          </div>
+          <div class="err" id="err-bAmount"></div>
+        </form>
+        <p class="note">Enter 0 to remove the budget.</p>
+        <div class="streak" id="streak"></div>
+      </section>
+
+      <!-- Badges -->
+      <section class="card o-badges" aria-labelledby="badgeH">
+        <h2 id="badgeH">Milestones <span class="tag">Bonus</span></h2>
+        <ul class="badges" id="badges"></ul>
+      </section>
+
+      <!-- Coach -->
+      <section class="card o-coach" aria-labelledby="coachH">
+        <h2 id="coachH">Money coach <span class="tag">Bonus</span></h2>
+        <p class="note" style="margin-top:0">Tips worked out from your own entries, goal and budget. No data leaves your device.</p>
+        <ul class="tips" id="tips"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- History with filters -->
+  <section class="card" id="historyCard" aria-labelledby="histH">
+    <h2 id="histH">History</h2>
+    <form class="filters" id="filters" onsubmit="return false">
+      <div class="field f-search">
+        <label for="fSearch">Search</label>
+        <input type="text" id="fSearch" placeholder="Search notes or categories" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fType">Type</label>
+        <select id="fType">
+          <option value="">All</option>
+          <option value="in">Money in</option>
+          <option value="out">Money out</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fCat">Category</label>
+        <select id="fCat"></select>
+      </div>
+      <div class="field">
+        <label for="fFrom">From</label>
+        <input type="date" id="fFrom">
+      </div>
+      <div class="field">
+        <label for="fTo">To</label>
+        <input type="date" id="fTo">
+      </div>
+    </form>
+    <div class="presets" role="group" aria-label="Quick date ranges">
+      <button type="button" class="chip" data-preset="week">Last 7 days</button>
+      <button type="button" class="chip" data-preset="month">This month</button>
+      <button type="button" class="chip" data-preset="all">All time</button>
+      <button type="button" class="chip chip-clear" id="fClear">Clear filters</button>
+    </div>
+    <div class="err" id="fErr" role="alert"></div>
+    <div class="fmeta"><span id="fCount"></span><span id="fSums"></span></div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="dataH">
+    <h2 id="dataH">Your data</h2>
+    <p class="note" style="margin-top:0">Everything is saved only in this browser. Please use sample or fictional data.</p>
+    <div class="btns">
+      <button type="button" class="btn btn-soft" id="loadSample">Load sample data</button>
+      <button type="button" class="btn btn-soft" id="exportCsv">Download CSV</button>
+      <button type="button" class="btn btn-danger" id="resetAll">Delete all data</button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">MoneyWise &middot; made for IAIB 2026 &middot; your data never leaves this browser</footer>
+
+<button type="button" id="fab" class="fab" aria-label="Add an entry">+</button>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
+<script>
+/* Apple-inspired reading rhythm: reveal each dashboard panel as its chapter enters view. */
+(function () {
+  document.documentElement.classList.add('js-story');
+  var panels = document.querySelectorAll('.stat, .card');
+  panels.forEach(function (panel, index) {
+    panel.classList.add('story-reveal');
+    panel.style.transitionDelay = (index % 4) * 65 + 'ms';
+  });
+  if (!('IntersectionObserver' in window)) {
+    panels.forEach(function (panel) { panel.classList.add('is-visible'); });
+    return;
+  }
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  panels.forEach(function (panel) { observer.observe(panel); });
+})();
+</script>
+</body>
+</html>
